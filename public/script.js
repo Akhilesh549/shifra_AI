@@ -54,10 +54,7 @@ function speak(text) {
 /* ========== HISTORY LOGIC ========== */
 function saveHistory(command) {
   const history = JSON.parse(localStorage.getItem("shifraHistory")) || []
-  history.unshift({
-    text: command,
-    time: new Date().toLocaleString()
-  })
+  history.unshift({ text: command, time: new Date().toLocaleString() })
   localStorage.setItem("shifraHistory", JSON.stringify(history))
 }
 
@@ -72,15 +69,12 @@ function renderHistory() {
 
   history.forEach(h => {
     const li = document.createElement("li")
-    li.innerHTML = `
-      <strong>${h.text}</strong><br>
-      <small>${h.time}</small>
-    `
+    li.innerHTML = `<strong>${h.text}</strong><br><small>${h.time}</small>`
     historyList.appendChild(li)
   })
 }
 
-/* ========== HISTORY BUTTON EVENTS ========== */
+/* ========== HISTORY EVENTS ========== */
 historyBtn.onclick = () => {
   renderHistory()
   historyPanel.classList.add("show")
@@ -111,7 +105,7 @@ btn.onclick = () => {
 recognition.onresult = e => {
   const text = e.results[0][0].transcript
   content.innerText = text
-  saveHistory(text)          // ✅ HISTORY SAVED
+  saveHistory(text)
   handleIntent(text)
 }
 
@@ -158,11 +152,9 @@ async function handleIntent(text) {
     return
   }
 
-  /* 🌦 WEATHER + FORECAST */
+  /* 🌦 WEATHER */
   if (text.match(/weather|temperature|forecast|update/)) {
-    const city = text
-      .replace(/weather|temperature|forecast|update|from|in|at/g, "")
-      .trim()
+    const city = text.replace(/weather|temperature|forecast|update|from|in|at/g, "").trim()
 
     if (!city) {
       speak("Please tell the city name")
@@ -193,22 +185,14 @@ async function handleIntent(text) {
       forecast.forEach(d => {
         const div = document.createElement("div")
         div.className = "forecast-day"
-        div.innerHTML = `
-          <strong>${d.day}</strong>
-          <span>${d.temp}°C</span>
-          <span>${d.desc}</span>
-        `
+        div.innerHTML = `<strong>${d.day}</strong><span>${d.temp}°C</span><span>${d.desc}</span>`
         forecastList.appendChild(div)
       })
     }
 
     clearTimeout(weatherHideTimer)
     weatherHideTimer = setTimeout(() => {
-      weatherCard.style.opacity = "0"
-      setTimeout(() => {
-        weatherCard.style.display = "none"
-        weatherCard.style.opacity = "1"
-      }, 400)
+      weatherCard.style.display = "none"
     }, 4000)
 
     return
@@ -253,5 +237,11 @@ async function handleIntent(text) {
     }
   }
 
-  speak("Sorry, I cannot do that yet")
+  /* 🔍 FALLBACK → GOOGLE SEARCH (NEW) */
+  const cleanedQuery = text.replace(/shifra|shipra/g, "").trim()
+  speak("Here is what I found on the internet")
+  window.open(
+    `https://www.google.com/search?q=${encodeURIComponent(cleanedQuery)}`,
+    "_blank"
+  )
 }
